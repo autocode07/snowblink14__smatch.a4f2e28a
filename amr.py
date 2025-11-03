@@ -171,9 +171,7 @@ class AMR(object):
 
         """
         cur_amr = []
-        has_content = False
         for line in input_f:
-            line = line.strip()
             if line == "":
                 if not has_content:
                     # empty lines before current AMR
