@@ -35,7 +35,8 @@ class AMR(object):
                node name, attribute value> is used to represent such attribute. It can also be viewed as a relation.
 
     """
-    def __init__(self, node_list=None, node_value_list=None, relation_list=None, attribute_list=None):
+    def __init__(self, node_list=None, node_value_list=None, relation_list=None,
+        attribute_list=None):
         """
         node_list: names of nodes in AMR graph, e.g. "a11", "n"
         node_value_list: values of nodes in AMR graph, e.g. "group" for a node named "g"
@@ -43,30 +44,11 @@ class AMR(object):
         attribute_list: list of attributes (links between one node and one constant value)
 
         """
-        # initialize AMR graph nodes using list of nodes name
-        # root, by default, is the first in var_list
-
-        if node_list is None:
-            self.nodes = []
-            self.root = None
-        else:
-            self.nodes = node_list[:]
-            if len(node_list) != 0:
-                self.root = node_list[0]
-            else:
-                self.root = None
-        if node_value_list is None:
-            self.node_values = []
-        else:
-            self.node_values = node_value_list[:]
-        if relation_list is None:
-            self.relations = []
-        else:
-            self.relations = relation_list[:]
-        if attribute_list is None:
-            self.attributes = []
-        else:
-            self.attributes = attribute_list[:]
+        """TODO: Implement this function"""
+        self.nodes = node_list if node_list is not None else []
+        self.node_values = node_value_list if node_value_list is not None else []
+        self.relations = relation_list if relation_list is not None else []
+        self.attributes = attribute_list if attribute_list is not None else []
 
     def rename_node(self, prefix):
         """
