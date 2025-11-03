@@ -221,20 +221,12 @@ class AMR(object):
                 node_relation_dict[u].append((r, v))
 
         state = 0
-        # node stack for parsing
-        stack = []
         # current not-yet-reduced character sequence
         cur_charseq = []
-        # key: node name value: node value
-        node_dict = {}
         # node name list (order: occurrence of the node)
         node_name_list = []
-        # key: node name:  value: list of (relation name, the other node name)
-        node_relation_dict1 = defaultdict(list)
         # key: node name, value: list of (attribute name, const value) or (relation name, unseen node name)
         node_relation_dict2 = defaultdict(list)
-        # current relation name
-        cur_relation_name = ""
         # having unmatched quote string
         in_quote = False
         for i, c in enumerate(line.strip()):
@@ -278,8 +270,6 @@ class AMR(object):
                 #  gets node value "*OR*" at this point
                 if state == 3:
                     node_value = "".join(cur_charseq)
-                    # clear current char sequence
-                    cur_charseq[:] = []
                     # pop node name ("o2" in the above example)
                     cur_node_name = stack[-1]
                     # update node name/value map
@@ -300,7 +290,6 @@ class AMR(object):
                     # For the above example, node name is "op1", and node value is "w"
                     # Note that this node name might not be encountered before
                     relation_name = parts[0].strip()
-                    relation_value = parts[1].strip()
                     # We need to link upper level node to the current
                     # top of stack is upper level node
                     if len(stack) == 0:
@@ -322,7 +311,6 @@ class AMR(object):
                 # get "d" here
                 if state == 1:
                     node_name = "".join(cur_charseq)
-                    cur_charseq[:] = []
                     # if this node name is already in node_dict, it is duplicate
                     if node_name in node_dict:
                         print("Duplicate node name ", node_name, " in parsing AMR", file=ERROR_LOG)
@@ -379,8 +367,6 @@ class AMR(object):
                 # we get "nation" here
                 elif state == 3:
                     node_value = "".join(cur_charseq)
-                    cur_charseq[:] = []
-                    cur_node_name = stack[-1]
                     # map node name to its value
                     node_dict[cur_node_name] = node_value
                 # pop from stack, as the current node has been processed
@@ -393,7 +379,6 @@ class AMR(object):
         #create data structures to initialize an AMR
         node_value_list = []
         relation_list = []
-        attribute_list = []
         for v in node_name_list:
             if v not in node_dict:
                 print("Error: Node name not found", v, file=ERROR_LOG)
@@ -422,7 +407,6 @@ class AMR(object):
             attribute_list.append(node_attr_list)
         # add TOP as an attribute. The attribute value just needs to be constant
         attribute_list[0].append(["TOP", 'top'])
-        result_amr = AMR(node_name_list, node_value_list, relation_list, attribute_list)
         return result_amr
 
 # test AMR parsing
