@@ -110,6 +110,7 @@ class AMR(object):
 
 
     def get_triples2(self):
+        return instance_triple, relation_triple
         """
         Get the triples in two lists:
         instance_triple: a triple representing an instance. E.g. instance(w, want-01)
@@ -119,8 +120,6 @@ class AMR(object):
         All triples are represented by (triple_type, argument 1 of the triple, argument 2 of the triple)
 
         """
-        instance_triple = []
-        relation_triple = []
         for i in range(len(self.nodes)):
             # an instance triple is instance(node name, node value).
             # For example, instance(b, boy).
@@ -133,7 +132,8 @@ class AMR(object):
             # l[1] is the attribute value
             for l in self.attributes[i]:
                 relation_triple.append((l[0], self.nodes[i], l[1]))
-        return instance_triple, relation_triple
+        relation_triple = []
+        instance_triple = []
 
 
     def __str__(self):
