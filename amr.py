@@ -35,6 +35,33 @@ class AMR(object):
                node name, attribute value> is used to represent such attribute. It can also be viewed as a relation.
 
     """
+
+
+    def get_triples2(self):
+        """
+        Get the triples in two lists:
+        instance_triple: a triple representing an instance. E.g. instance(w, want-01)
+        relation_triple: a triple representing all relations. E.g arg0 (w, b) or E.g. polarity(w, - )
+        Note that we do not differentiate between attribute triple and relation triple. Both are considered as relation
+        triples.
+        All triples are represented by (triple_type, argument 1 of the triple, argument 2 of the triple)
+
+        """
+        instance_triple = []
+        relation_triple = []
+        for i in range(len(self.nodes)):
+            # an instance triple is instance(node name, node value).
+            # For example, instance(b, boy).
+            instance_triple.append(("instance", self.nodes[i], self.node_values[i]))
+            # l[0] is relation name
+            # l[1] is the other node this node has relation with
+            for l in self.relations[i]:
+                relation_triple.append((l[0], self.nodes[i], l[1]))
+            # l[0] is the attribute name
+            # l[1] is the attribute value
+            for l in self.attributes[i]:
+                relation_triple.append((l[0], self.nodes[i], l[1]))
+        return instance_triple, relation_triple
     def __init__(self, node_list=None, node_value_list=None, relation_list=None, attribute_list=None):
         """
         node_list: names of nodes in AMR graph, e.g. "a11", "n"
@@ -68,100 +95,6 @@ class AMR(object):
         else:
             self.attributes = attribute_list[:]
 
-    def rename_node(self, prefix):
-        """
-        Rename AMR graph nodes to prefix + node_index to avoid nodes with the same name in two different AMRs.
-
-        """
-        node_map_dict = {}
-        # map each node to its new name (e.g. "a1")
-        for i in range(0, len(self.nodes)):
-            node_map_dict[self.nodes[i]] = prefix + str(i)
-        # update node name
-        for i, v in enumerate(self.nodes):
-            self.nodes[i] = node_map_dict[v]
-        # update node name in relations
-        for node_relations in self.relations:
-            for i, l in enumerate(node_relations):
-                node_relations[i][1] = node_map_dict[l[1]]
-
-    def get_triples(self):
-        """
-        Get the triples in three lists.
-        instance_triple: a triple representing an instance. E.g. instance(w, want-01)
-        attribute triple: relation of attributes, e.g. polarity(w, - )
-        and relation triple, e.g. arg0 (w, b)
-
-        """
-        instance_triple = []
-        relation_triple = []
-        attribute_triple = []
-        for i in range(len(self.nodes)):
-            instance_triple.append(("instance", self.nodes[i], self.node_values[i]))
-            # l[0] is relation name
-            # l[1] is the other node this node has relation with
-            for l in self.relations[i]:
-                relation_triple.append((l[0], self.nodes[i], l[1]))
-            # l[0] is the attribute name
-            # l[1] is the attribute value
-            for l in self.attributes[i]:
-                attribute_triple.append((l[0], self.nodes[i], l[1]))
-        return instance_triple, attribute_triple, relation_triple
-
-
-    def get_triples2(self):
-        """
-        Get the triples in two lists:
-        instance_triple: a triple representing an instance. E.g. instance(w, want-01)
-        relation_triple: a triple representing all relations. E.g arg0 (w, b) or E.g. polarity(w, - )
-        Note that we do not differentiate between attribute triple and relation triple. Both are considered as relation
-        triples.
-        All triples are represented by (triple_type, argument 1 of the triple, argument 2 of the triple)
-
-        """
-        instance_triple = []
-        relation_triple = []
-        for i in range(len(self.nodes)):
-            # an instance triple is instance(node name, node value).
-            # For example, instance(b, boy).
-            instance_triple.append(("instance", self.nodes[i], self.node_values[i]))
-            # l[0] is relation name
-            # l[1] is the other node this node has relation with
-            for l in self.relations[i]:
-                relation_triple.append((l[0], self.nodes[i], l[1]))
-            # l[0] is the attribute name
-            # l[1] is the attribute value
-            for l in self.attributes[i]:
-                relation_triple.append((l[0], self.nodes[i], l[1]))
-        return instance_triple, relation_triple
-
-
-    def __str__(self):
-        """
-        Generate AMR string for better readability
-
-        """
-        lines = []
-        for i in range(len(self.nodes)):
-            lines.append("Node "+ str(i) + " " + self.nodes[i])
-            lines.append("Value: " + self.node_values[i])
-            lines.append("Relations:")
-            for relation in self.relations[i]:
-                lines.append("Node " + relation[1] + " via " + relation[0])
-            for attribute in self.attributes[i]:
-                lines.append("Attribute: " + attribute[0] + " value " + attribute[1])
-        return "\n".join(lines)
-
-    def __repr__(self):
-        return self.__str__()
-
-    def output_amr(self):
-        """
-        Output AMR string
-
-        """
-        print(self.__str__(), file=DEBUG_LOG)
-
     @staticmethod
     def get_amr_line(input_f):
         """
@@ -188,6 +121,26 @@ class AMR(object):
                 has_content = True
                 cur_amr.append(line.strip())
         return "".join(cur_amr)
+
+
+    def __str__(self):
+        """
+        Generate AMR string for better readability
+
+        """
+        lines = []
+        for i in range(len(self.nodes)):
+            lines.append("Node "+ str(i) + " " + self.nodes[i])
+            lines.append("Value: " + self.node_values[i])
+            lines.append("Relations:")
+            for relation in self.relations[i]:
+                lines.append("Node " + relation[1] + " via " + relation[0])
+            for attribute in self.attributes[i]:
+                lines.append("Attribute: " + attribute[0] + " value " + attribute[1])
+        return "\n".join(lines)
+
+    def __repr__(self):
+        return self.__str__()
 
     @staticmethod
     def parse_AMR_line(line):
@@ -424,6 +377,53 @@ class AMR(object):
         attribute_list[0].append(["TOP", 'top'])
         result_amr = AMR(node_name_list, node_value_list, relation_list, attribute_list)
         return result_amr
+
+    def rename_node(self, prefix):
+        """
+        Rename AMR graph nodes to prefix + node_index to avoid nodes with the same name in two different AMRs.
+
+        """
+        node_map_dict = {}
+        # map each node to its new name (e.g. "a1")
+        for i in range(0, len(self.nodes)):
+            node_map_dict[self.nodes[i]] = prefix + str(i)
+        # update node name
+        for i, v in enumerate(self.nodes):
+            self.nodes[i] = node_map_dict[v]
+        # update node name in relations
+        for node_relations in self.relations:
+            for i, l in enumerate(node_relations):
+                node_relations[i][1] = node_map_dict[l[1]]
+
+    def get_triples(self):
+        """
+        Get the triples in three lists.
+        instance_triple: a triple representing an instance. E.g. instance(w, want-01)
+        attribute triple: relation of attributes, e.g. polarity(w, - )
+        and relation triple, e.g. arg0 (w, b)
+
+        """
+        instance_triple = []
+        relation_triple = []
+        attribute_triple = []
+        for i in range(len(self.nodes)):
+            instance_triple.append(("instance", self.nodes[i], self.node_values[i]))
+            # l[0] is relation name
+            # l[1] is the other node this node has relation with
+            for l in self.relations[i]:
+                relation_triple.append((l[0], self.nodes[i], l[1]))
+            # l[0] is the attribute name
+            # l[1] is the attribute value
+            for l in self.attributes[i]:
+                attribute_triple.append((l[0], self.nodes[i], l[1]))
+        return instance_triple, attribute_triple, relation_triple
+
+    def output_amr(self):
+        """
+        Output AMR string
+
+        """
+        print(self.__str__(), file=DEBUG_LOG)
 
 # test AMR parsing
 # run by amr.py [file containing AMR]
