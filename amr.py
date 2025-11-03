@@ -170,24 +170,32 @@ class AMR(object):
         Note: this function does not verify if the AMR is valid
 
         """
-        cur_amr = []
-        has_content = False
-        for line in input_f:
-            line = line.strip()
-            if line == "":
-                if not has_content:
-                    # empty lines before current AMR
-                    continue
+        lines = []
+        while True:
+            line = input_f.readline()
+            # If we've reached end of file
+            if not line:
+                # Return accumulated lines if any, otherwise None
+                if lines:
+                    return ' '.join(lines)
                 else:
-                    # end of current AMR
-                    break
-            if line.strip().startswith("#"):
-                # ignore the comment line (starting with "#") in the AMR file
+                    return None
+        
+            line = line.strip()
+        
+            # Skip comment lines
+            if line.startswith('#'):
                 continue
-            else:
-                has_content = True
-                cur_amr.append(line.strip())
-        return "".join(cur_amr)
+            
+            # If we hit a blank line and have accumulated some content, return it
+            if line == '':
+                if lines:
+                    return ' '.join(lines)
+                # If no content accumulated yet, continue reading
+                continue
+        
+            # Accumulate non-blank, non-comment lines
+            lines.append(line)
 
     @staticmethod
     def parse_AMR_line(line):
