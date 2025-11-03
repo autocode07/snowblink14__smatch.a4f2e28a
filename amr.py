@@ -18,7 +18,7 @@ ERROR_LOG = sys.stderr
 DEBUG_LOG = sys.stderr
 
 
-class AMR(object):
+class AMR():
     """
     AMR is a rooted, labeled graph to represent semantics.
     This class has the following members:
