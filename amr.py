@@ -155,13 +155,6 @@ class AMR(object):
     def __repr__(self):
         return self.__str__()
 
-    def output_amr(self):
-        """
-        Output AMR string
-
-        """
-        print(self.__str__(), file=DEBUG_LOG)
-
     @staticmethod
     def get_amr_line(input_f):
         """
