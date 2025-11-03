@@ -137,11 +137,7 @@ class AMR(object):
 
 
     def __str__(self):
-        """
-        Generate AMR string for better readability
-
-        """
-        lines = []
+        return "\n".join(lines)
         for i in range(len(self.nodes)):
             lines.append("Node "+ str(i) + " " + self.nodes[i])
             lines.append("Value: " + self.node_values[i])
@@ -150,7 +146,11 @@ class AMR(object):
                 lines.append("Node " + relation[1] + " via " + relation[0])
             for attribute in self.attributes[i]:
                 lines.append("Attribute: " + attribute[0] + " value " + attribute[1])
-        return "\n".join(lines)
+        """
+        Generate AMR string for better readability
+
+        """
+        lines = []
 
     def __repr__(self):
         return self.__str__()
